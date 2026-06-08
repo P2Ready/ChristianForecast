@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christian Weather Forecast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-base:     #0f1117;
+      --bg-card:     #161922;
+      --bg-card-alt: #12151d;
+      --border:      #1e2535;
+      --border-mid:  #2a3450;
+      --text-primary:   #e8eaf0;
+      --text-secondary: #5a6070;
+      --text-muted:     #3d4455;
+      --accent-blue:    #5b8dee;
+    }
+
+    body {
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    .site-wrap {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .location-line {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-family: 'Space Mono', monospace;
+      margin-bottom: 0.6rem;
+    }
+
+    .header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.03em;
+      margin-bottom: 0.4rem;
+    }
+
+    .header h1 .name {
+      color: var(--accent-blue);
+    }
+
+    .header .subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 300;
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Day cards grid ── */
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .forecast-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .day-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.4rem 0.75rem 1.2rem;
+      text-align: center;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .day-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      top: auto;
+      height: 3px;
+      background: var(--accent);
+      opacity: 0.55;
+      border-radius: 0 0 18px 18px;
+      bottom: 0;
+    }
+
+    .day-card:hover {
+      border-color: var(--border-mid);
+      transform: translateY(-3px);
+    }
+
+    .day-name {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-family: 'Space Mono', monospace;
+      margin-bottom: 1rem;
+    }
+
+    .day-icon {
+      font-size: 2.4rem;
+      display: block;
+      margin-bottom: 0.8rem;
+      line-height: 1;
+    }
+
+    .day-descriptor {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 0.9rem;
+      min-height: 2.6em;
+      line-height: 1.3;
+      font-style: italic;
+    }
+
+    .day-pct {
+      font-size: 1.65rem;
+      font-weight: 700;
+      font-family: 'Space Mono', monospace;
+      letter-spacing: -0.04em;
+      transition: color 0.3s;
+    }
+
+    .pct-label {
+      font-size: 9px;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 3px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* ── Summary bar ── */
+    .summary-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.4rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .summary-item {
+      flex: 1;
+      min-width: 100px;
+    }
+
+    .summary-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-family: 'Space Mono', monospace;
+      margin-bottom: 4px;
+    }
+
+    .summary-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .summary-value.mono {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.35rem;
+    }
+
+    .divider {
+      width: 1px;
+      height: 44px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .verdict-pill {
+      background: #12151d;
+      border: 1px solid var(--border-mid);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #7a8baa;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      font-size: 10px;
+      color: #252a38;
+      font-family: 'Space Mono', monospace;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 1.5rem;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="site-wrap">
+
+  <header class="header">
+    <div class="location-line">📍 The Office &nbsp;·&nbsp; <span id="current-time">—</span></div>
+    <h1>Will <span class="name">Christian</span> Show Up?</h1>
+    <p class="subtitle">Your weekly office attendance forecast — powered by data, historical records, and a concerning amount of speculation.</p>
+  </header>
+
+  <div class="section-label" id="week-label">Weekly forecast</div>
+
+  <div class="forecast-grid" id="forecast-grid">
+    <!-- Injected by JS -->
+  </div>
+
+  <div class="summary-bar">
+    <div class="summary-item">
+      <div class="summary-label">Weekly avg</div>
+      <div class="summary-value mono" id="avg-pct">—</div>
+    </div>
+    <div class="divider"></div>
+    <div class="summary-item">
+      <div class="summary-label">Best bet</div>
+      <div class="summary-value" id="best-day">—</div>
+    </div>
+    <div class="divider"></div>
+    <div class="summary-item">
+      <div class="summary-label">Outlook</div>
+      <div class="summary-value" id="outlook">—</div>
+    </div>
+    <div class="divider"></div>
+    <div class="verdict-pill" id="verdict">Loading...</div>
+  </div>
+
+  <div class="footer" id="footer-stamp">Last updated: —</div>
+
+</div>
+
+<script>
+  /*
+  ============================================================
+    FORECAST DATA — replace this object with output from
+    your Python backend. You can either:
+
+    (a) Have Python write this script block server-side
+        (e.g. with Jinja2 templating), or
+
+    (b) Fetch it from a local API endpoint:
+        const FORECAST_DATA = await fetch('/api/forecast').then(r => r.json());
+
+    Shape expected:
+    {
+      weekOf: "Jun 2, 2025",          // Display string
+      updatedAt: "Mon Jun 2 at 8:04 AM",
+      days: [
+        {
+          day: "Mon",                 // 3-letter day name
+          pct: 82,                    // Integer 0–100
+          descriptor: "High Christian pressure",
+          icon: "☀️",               // Any emoji works
+          accent: "#2a6e2a"          // Bottom stripe color on card
+        },
+        ...
+      ]
+    }
+  ============================================================
+  */
+  const FORECAST_DATA = {
+    weekOf: "Jun 2, 2025",
+    updatedAt: "Mon Jun 2 at 8:04 AM",
+    days: [
+      { day: "Mon", pct: 82, descriptor: "High Christian pressure",    icon: "☀️",  accent: "#2a6e2a" },
+      { day: "Tue", pct: 61, descriptor: "Partly cloudy attendance",   icon: "🌤️", accent: "#5b8dee" },
+      { day: "Wed", pct: 34, descriptor: "Chance of remote work",      icon: "🌧️", accent: "#8855dd" },
+      { day: "Thu", pct: 17, descriptor: "Heavy WFH front incoming",   icon: "⛈️", accent: "#cc3333" },
+      { day: "Fri", pct: 44, descriptor: "Mixed signals detected",     icon: "🌫️", accent: "#886622" }
+    ]
+  };
+
+  /* ── Color scale for percentage text ── */
+  function pctColor(p) {
+    if (p >= 75) return "#4caf72";   /* green  */
+    if (p >= 55) return "#7fbf55";   /* lime   */
+    if (p >= 40) return "#c9a83c";   /* amber  */
+    if (p >= 25) return "#d9703a";   /* orange */
+    return "#e05050";                /* red    */
+  }
+
+  /* ── Render forecast ── */
+  function render(data) {
+    /* Week label */
+    document.getElementById('week-label').textContent = `Week of ${data.weekOf}`;
+
+    /* Current clock */
+    function tick() {
+      const t = new Date().toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('current-time').textContent = t;
+    }
+    tick();
+    setInterval(tick, 30000);
+
+    /* Day cards */
+    const grid = document.getElementById('forecast-grid');
+    grid.innerHTML = '';
+
+    let totalPct = 0, bestDay = data.days[0];
+
+    data.days.forEach(d => {
+      totalPct += d.pct;
+      if (d.pct > bestDay.pct) bestDay = d;
+
+      const card = document.createElement('div');
+      card.className = 'day-card';
+      card.style.setProperty('--accent', d.accent);
+      card.innerHTML = `
+        <div class="day-name">${d.day}</div>
+        <span class="day-icon">${d.icon}</span>
+        <div class="day-descriptor">${d.descriptor}</div>
+        <div class="day-pct" style="color:${pctColor(d.pct)}">${d.pct}%</div>
+        <div class="pct-label">chance</div>
+      `;
+      grid.appendChild(card);
+    });
+
+    /* Summary bar */
+    const avg = Math.round(totalPct / data.days.length);
+    const avgEl = document.getElementById('avg-pct');
+    avgEl.textContent = `${avg}%`;
+    avgEl.style.color = pctColor(avg);
+
+    document.getElementById('best-day').textContent = `${bestDay.day} (${bestDay.pct}%)`;
+
+    let outlook, verdict;
+    if (avg >= 65) {
+      outlook = "Favorable ☀️";
+      verdict = "High confidence: Christian likely in.";
+    } else if (avg >= 45) {
+      outlook = "Uncertain 🌤️";
+      verdict = "Moderate week. Plan accordingly.";
+    } else if (avg >= 25) {
+      outlook = "Grim 🌧️";
+      verdict = "Weak signal. Bring a friend instead.";
+    } else {
+      outlook = "Dire ⛈️";
+      verdict = "Christian has left the building. Permanently.";
+    }
+
+    document.getElementById('outlook').textContent = outlook;
+    document.getElementById('verdict').textContent = verdict;
+    document.getElementById('footer-stamp').textContent = `Last updated: ${data.updatedAt}`;
+  }
+
+  render(FORECAST_DATA);
+</script>
+
+</body>
+</html>
